@@ -1,0 +1,344 @@
+/* =====================================================================
+   NEXUS – layout.css
+   App shell: sidebar, topbar, content area and the dashboard grid.
+   Flexbox is used for one-dimensional rows/columns (sidebar, topbar),
+   CSS Grid for the two-dimensional dashboard layout.
+   ===================================================================== */
+
+.app { min-height: 100vh; }
+
+/* =============================== SIDEBAR ============================== */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 14px 16px;
+  background:
+    radial-gradient(300px 220px at 0% 0%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 70%),
+    var(--sidebar-bg);
+  color: var(--sidebar-text);
+  border-right: 1px solid rgba(255, 255, 255, 0.04);
+  transition: width 0.3s var(--ease), transform 0.3s var(--ease);
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 8px 18px;
+  min-height: 58px;
+  overflow: hidden;
+}
+
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.2; white-space: nowrap; transition: opacity 0.2s; }
+.brand-name { font-weight: 800; letter-spacing: 0.14em; color: #fff; font-size: 0.95rem; }
+.brand-tag { font-size: var(--fs-xs); color: var(--sidebar-muted); }
+
+/* Small round button sitting on the sidebar edge */
+.sidebar__collapse {
+  position: absolute;
+  top: 30px;
+  right: -13px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s var(--ease), color var(--dur), background var(--dur);
+}
+.sidebar__collapse:hover { color: var(--accent); }
+.sidebar__collapse .lucide { width: 15px; height: 15px; }
+
+.sidebar__nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; overflow-x: hidden; }
+
+.nav-label {
+  padding: 14px 12px 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sidebar-muted);
+  white-space: nowrap;
+  transition: opacity 0.2s;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sidebar-text);
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.nav-item .lucide { width: 19px; height: 19px; opacity: 0.85; }
+.nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+.nav-item.is-active {
+  background: var(--sidebar-active);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  left: -14px;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.nav-item.is-active .lucide { opacity: 1; color: color-mix(in srgb, var(--accent) 45%, #fff); }
+.nav-item__text { flex: 1; transition: opacity 0.2s; }
+
+/* Little live indicators in the nav */
+.nav-badge {
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+}
+.nav-live { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 1.8s infinite; }
+.nav-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.nav-eq i { width: 3px; height: 100%; border-radius: 2px; background: color-mix(in srgb, var(--accent) 50%, #fff); transform-origin: bottom; animation: eq 0.9s ease-in-out infinite; }
+.nav-eq i:nth-child(2) { animation-delay: -0.3s; }
+.nav-eq i:nth-child(3) { animation-delay: -0.6s; }
+
+.sidebar__footer { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: background var(--dur);
+}
+.user-chip:hover { background: var(--sidebar-hover); }
+.user-chip__text { display: flex; flex-direction: column; line-height: 1.25; white-space: nowrap; min-width: 0; transition: opacity 0.2s; }
+.user-chip__name { color: #fff; font-weight: 600; font-size: 0.875rem; overflow: hidden; text-overflow: ellipsis; }
+.user-chip__meta { color: var(--sidebar-muted); font-size: var(--fs-xs); }
+
+/* ---- Collapsed (icon-only) sidebar on desktop ---- */
+.sidebar-collapsed .sidebar { width: var(--sidebar-w-collapsed); }
+.sidebar-collapsed .main { padding-left: var(--sidebar-w-collapsed); }
+.sidebar-collapsed .brand-text,
+.sidebar-collapsed .nav-item__text,
+.sidebar-collapsed .user-chip__text,
+.sidebar-collapsed .nav-badge { opacity: 0; pointer-events: none; width: 0; min-width: 0; padding: 0; overflow: hidden; }
+.sidebar-collapsed .nav-label { opacity: 0; height: 14px; padding: 0; }
+.sidebar-collapsed .sidebar__brand { padding-left: 6px; }
+.sidebar-collapsed .nav-item { padding: 0 15px; }
+.sidebar-collapsed .nav-live,
+.sidebar-collapsed .nav-eq { position: absolute; top: 8px; right: 10px; }
+.sidebar-collapsed .nav-eq { height: 9px; }
+.sidebar-collapsed .user-chip { padding: 8px 9px; }
+.sidebar-collapsed .sidebar__collapse { transform: rotate(180deg); }
+
+/* Tooltips for the icon-only sidebar (CSS-only, using the data-tooltip attribute) */
+.sidebar-collapsed [data-tooltip]:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--c-navy);
+  color: #fff;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  animation: fade-in 0.15s;
+  z-index: 50;
+}
+.sidebar-collapsed .sidebar__nav { overflow: visible; }
+.sidebar-collapsed .user-chip { position: relative; overflow: visible; }
+
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  background: rgba(10, 9, 30, 0.45);
+  backdrop-filter: blur(3px);
+  animation: fade-in 0.2s;
+}
+
+/* ================================ MAIN ================================ */
+.main {
+  min-height: 100vh;
+  padding-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  transition: padding-left 0.3s var(--ease);
+}
+
+/* ---- Topbar (sticky, frosted glass) ---- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 32px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border-bottom: 1px solid var(--border-soft);
+}
+.topbar .topbar__menu { display: none; }
+.topbar__title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.topbar__crumb { color: var(--text-3); font-size: 0.875rem; font-weight: 500; }
+.topbar__sep { color: var(--text-3); width: 15px; height: 15px; }
+.topbar__title h1 { font-size: 0.9375rem; font-weight: 600; white-space: nowrap; }
+.topbar__actions { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.topbar__clock {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+/* Theme toggle shows moon in light mode, sun in dark mode */
+.theme-icon { display: grid; place-items: center; }
+.theme-icon--sun { display: none; }
+[data-theme="dark"] .theme-icon--sun { display: grid; }
+[data-theme="dark"] .theme-icon--moon { display: none; }
+
+/* ---- Content ---- */
+.content { flex: 1; width: 100%; max-width: 1480px; margin: 0 auto; padding: 28px 32px 56px; outline: none; }
+
+/* ============================ DASHBOARD GRID =========================== */
+/*
+   grid-template-areas lets us "draw" the layout with names.
+   Each card is assigned an area below (e.g. .card--tasks → tasks).
+   Changing the layout for tablet/mobile is just a new "drawing".
+*/
+.grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "welcome  welcome  welcome  clock"
+    "tasks    tasks    timer    weather"
+    "tasks    tasks    timer    quote"
+    "calendar calendar music    music"
+    "links    links    links    links";
+  align-items: stretch;
+}
+
+.card--welcome  { grid-area: welcome; }
+.card--clock    { grid-area: clock; }
+.card--weather  { grid-area: weather; }
+.card--quote    { grid-area: quote; }
+.card--tasks    { grid-area: tasks; }
+.card--timer    { grid-area: timer; }
+.card--calendar { grid-area: calendar; }
+.card--music    { grid-area: music; }
+.card--links    { grid-area: links; }
+.card--settings { grid-area: settings; }
+
+/* Focus mode: a single widget fills the page (Calendar, Tasks, Timer, Music, Settings views) */
+.grid.is-focus {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: none;
+  max-width: 980px;
+  margin: 0 auto;
+}
+.grid.is-focus > .card { grid-area: auto; }
+
+/* Entrance animation, staggered with the --i index set by JS */
+.card.animate-in { animation: fade-up 0.45s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* ============================ RESPONSIVE ============================== */
+
+/* Small laptops: 3 columns */
+@media (max-width: 1320px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "welcome  welcome  clock"
+      "tasks    tasks    weather"
+      "tasks    tasks    timer"
+      "quote    music    music"
+      "calendar calendar calendar"
+      "links    links    links";
+  }
+}
+
+/* Tablets: 2 columns, sidebar becomes an off-canvas drawer */
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "welcome  welcome"
+      "clock    weather"
+      "tasks    tasks"
+      "timer    quote"
+      "calendar calendar"
+      "music    music"
+      "links    links";
+  }
+
+  .sidebar,
+  .sidebar-collapsed .sidebar { width: var(--sidebar-w); transform: translateX(-100%); box-shadow: none; }
+  .sidebar-open .sidebar { transform: translateX(0); box-shadow: var(--shadow-lg); }
+  .main,
+  .sidebar-collapsed .main { padding-left: 0; }
+  .sidebar__collapse { display: none; }
+  .topbar .topbar__menu { display: inline-grid; }
+
+  /* Undo collapsed styles while used as a drawer */
+  .sidebar-collapsed .brand-text,
+  .sidebar-collapsed .nav-item__text,
+  .sidebar-collapsed .user-chip__text { opacity: 1; width: auto; pointer-events: auto; overflow: visible; }
+  .sidebar-collapsed .nav-badge { opacity: 1; width: auto; min-width: 22px; padding: 0 6px; }
+  .sidebar-collapsed .nav-label { opacity: 1; height: auto; padding: 14px 12px 6px; }
+  .sidebar-collapsed .nav-item { padding: 0 12px; }
+  .sidebar-collapsed .nav-live,
+  .sidebar-collapsed .nav-eq { position: static; }
+  .sidebar-collapsed [data-tooltip]:hover::after { display: none; }
+}
+
+/* Phones: single column */
+@media (max-width: 680px) {
+  .grid {
+    gap: 14px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "welcome" "clock" "weather" "tasks" "timer" "quote" "calendar" "music" "links";
+  }
+  .topbar { padding: 0 16px; }
+  .topbar__crumb, .topbar__sep, .topbar__clock { display: none; }
+  .content { padding: 18px 14px 40px; }
+}
